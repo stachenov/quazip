@@ -39,8 +39,19 @@ You need at least the following dependencies:
 - Qt6 or Qt5 (searched in that order)
 
 ## Linux
+
+Debian/Ubuntu:
 ```
 sudo apt-get install zlib1g-dev libbz2-dev
+```
+
+SLES/openSUSE:
+```
+sudo zypper install zlib-devel libbz2-devel
+```
+
+Then build:
+```
 cmake -B build
 cmake --build build
 ```
