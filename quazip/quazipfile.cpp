@@ -307,12 +307,23 @@ bool QuaZipFile::open(OpenMode mode, const QuaZipNewInfo& info,
           (int)mode, static_cast<int>(p->zip->getMode()));
       return false;
     }
-    info_z.tmz_date.tm_year=info.dateTime.date().year();
-    info_z.tmz_date.tm_mon=info.dateTime.date().month() - 1;
-    info_z.tmz_date.tm_mday=info.dateTime.date().day();
-    info_z.tmz_date.tm_hour=info.dateTime.time().hour();
-    info_z.tmz_date.tm_min=info.dateTime.time().minute();
-    info_z.tmz_date.tm_sec=info.dateTime.time().second();
+    QDate fileDate = info.dateTime.date();
+    QTime fileTime = info.dateTime.time();
+    // A DOS date can only hold the years 1980 to 2107, other years
+    // overflow its 7-bit year field.
+    if (fileDate.year() < 1980) {
+      fileDate = QDate(1980, 1, 1);
+      fileTime = QTime(0, 0, 0);
+    } else if (fileDate.year() > 2107) {
+      fileDate = QDate(2107, 12, 31);
+      fileTime = QTime(23, 59, 58);
+    }
+    info_z.tmz_date.tm_year=fileDate.year();
+    info_z.tmz_date.tm_mon=fileDate.month() - 1;
+    info_z.tmz_date.tm_mday=fileDate.day();
+    info_z.tmz_date.tm_hour=fileTime.hour();
+    info_z.tmz_date.tm_min=fileTime.minute();
+    info_z.tmz_date.tm_sec=fileTime.second();
     info_z.dosDate = 0;
     info_z.internal_fa=static_cast<uLong>(info.internalAttr);
     info_z.external_fa=static_cast<uLong>(info.externalAttr);

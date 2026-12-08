@@ -50,6 +50,8 @@ private slots:
     void constructorDestructor();
     void setFileAttrs();
     void largeFile();
+    void dosDateRange_data();
+    void dosDateRange();
 };
 
 #endif // QUAZIP_TEST_QUAZIPFILE_H
