@@ -730,3 +730,40 @@ void TestQuaZipFile::largeFile()
     fakeLargeZip.close();
     curDir.remove("tmp/large.zip");
 }
+
+void TestQuaZipFile::dosDateRange_data()
+{
+    QTest::addColumn<QDateTime>("dateTime");
+    QTest::addColumn<QDateTime>("expected");
+    const QDateTime first(QDate(1980, 1, 1), QTime(0, 0, 0));
+    const QDateTime last(QDate(2107, 12, 31), QTime(23, 59, 58));
+    QTest::newRow("1970") << QDateTime(QDate(1970, 1, 1), QTime(0, 0, 1)) << first;
+    QTest::newRow("1979") << QDateTime(QDate(1979, 12, 31), QTime(23, 59, 58)) << first;
+    QTest::newRow("1601") << QDateTime(QDate(1601, 1, 1), QTime(0, 0, 0)) << first;
+    QTest::newRow("1980") << first << first;
+    QTest::newRow("2024") << QDateTime(QDate(2024, 6, 15), QTime(12, 34, 56))
+                          << QDateTime(QDate(2024, 6, 15), QTime(12, 34, 56));
+    QTest::newRow("2107") << last << last;
+    QTest::newRow("2108") << QDateTime(QDate(2108, 1, 1), QTime(0, 0, 0)) << last;
+}
+
+void TestQuaZipFile::dosDateRange()
+{
+    QFETCH(QDateTime, dateTime);
+    QFETCH(QDateTime, expected);
+    QBuffer buffer;
+    QuaZip zip(&buffer);
+    QVERIFY(zip.open(QuaZip::mdCreate));
+    QuaZipFile file(&zip);
+    QuaZipNewInfo info("test.txt");
+    info.dateTime = dateTime;
+    QVERIFY(file.open(QIODevice::WriteOnly, info));
+    file.close();
+    zip.close();
+    QVERIFY(zip.open(QuaZip::mdUnzip));
+    QVERIFY(zip.goToFirstFile());
+    QuaZipFileInfo64 readInfo;
+    QVERIFY(zip.getCurrentFileInfo(&readInfo));
+    QCOMPARE(readInfo.dateTime, expected);
+    zip.close();
+}
