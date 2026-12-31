@@ -466,6 +466,8 @@ bool QuaZipDir::exists() const
 
 QString QuaZipDir::filePath(const QString &fileName) const
 {
+    if (isRoot())
+        return fileName;
     return QDir(d->dir).filePath(fileName);
 }
 

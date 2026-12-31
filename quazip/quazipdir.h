@@ -169,6 +169,9 @@ public:
     bool exists() const;
     /// Returns the full path to the specified file.
     /**
+      The returned path is relative to the archive root (for the
+      root dir, it's just \a fileName).
+
       Doesn't check if the file actually exists.
       */
     QString filePath(const QString &fileName) const;
