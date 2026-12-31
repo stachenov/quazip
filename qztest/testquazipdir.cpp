@@ -338,11 +338,20 @@ void TestQuaZipDir::filePath()
     QDir curDir;
     QVERIFY(zip.open(QuaZip::mdUnzip));
     QuaZipDir dir(&zip);
+    QCOMPARE(dir.filePath("root.txt"),
+             QString::fromLatin1("root.txt"));
+    QCOMPARE(dir.filePath("dir/test.txt"),
+             QString::fromLatin1("dir/test.txt"));
+    QVERIFY(zip.setCurrentFile(dir.filePath("root.txt")));
     QVERIFY(dir.cd("dir"));
     QCOMPARE(dir.relativeFilePath("/root.txt"),
              QString::fromLatin1("../root.txt"));
     QCOMPARE(dir.filePath("test.txt"),
              QString::fromLatin1("dir/test.txt"));
+    QVERIFY(zip.setCurrentFile(dir.filePath("test.txt")));
+    QVERIFY(dir.cd("/"));
+    QCOMPARE(dir.filePath("root.txt"),
+             QString::fromLatin1("root.txt"));
     zip.close();
     curDir.remove(zipName);
 }
